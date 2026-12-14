@@ -12,9 +12,13 @@ for (const { file, start } of VERSIONS) {
   const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
   test(`${file}: 정적: 외부 리소스·스크립트 없음`, () => {
-    assert.doesNotMatch(html, /<img|<script|@import/i);
-    // <link>는 파일 안에 넣은 favicon(data:)만 허용
-    for (const tag of html.match(/<link[^>]*>/gi) || []) assert.match(tag, /rel="(icon|apple-touch-icon)"[^>]*href="data:image\//, tag);
+    assert.doesNotMatch(html, /<img|<script|<iframe|<object|<embed|<source|<video|<audio|<image|@import/i);
+    // <link>는 파일 안에 넣은 favicon(base64 ico/png)만 허용
+    for (const tag of html.match(/<link[^>]*>/gi) || []) {
+      assert.match(tag, /rel="(icon|apple-touch-icon)"[^>]*href="data:image\/(x-icon|png);base64,/, tag);
+    }
+    // 주소를 받는 속성은 data:, #, mailto:만 허용 (상대 경로·//cdn 차단)
+    assert.doesNotMatch(html, /\s(?:src|srcset|href|xlink:href)\s*=\s*(?!["']?(?:data:|#|mailto:))/i);
     assert.doesNotMatch(html, /url\((?!#)/i); // url(#id)만 허용
     assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
   });
@@ -37,8 +41,8 @@ for (const { file, start } of VERSIONS) {
   });
 
   test(`${file}: 점검 일시: 종료 미정 표기만`, () => {
-    const re = new RegExp(`<span>${start.replace(/[()+]/g, '\\$&')}</span>\\s*<span>~</span>`);
-    assert.match(html, re);
+    assert.ok(html.includes(`<span>${start}</span>`), start);
+    assert.match(html, /<div class="callout-date"><span>[^<]*<\/span>\s*<span>~<\/span><\/div>/, '~ 뒤에 종료 시각 없음');
     assert.equal((html.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/g) || []).length, 1, '일시는 시작 1개만');
   });
 
@@ -72,3 +76,9 @@ for (const { file, start } of VERSIONS) {
     assert.doesNotMatch(html, /aria-label="LumiTeach"|data-i18n/);
   });
 }
+
+test('두 버전은 점검 시작 일시만 다르다', () => {
+  const [a, b] = VERSIONS.map(({ file, start }) =>
+    readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').split(start).join('{{START}}'));
+  assert.equal(a, b);
+});
