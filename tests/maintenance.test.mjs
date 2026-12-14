@@ -12,7 +12,9 @@ for (const { file, start } of VERSIONS) {
   const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
   test(`${file}: 정적: 외부 리소스·스크립트 없음`, () => {
-    assert.doesNotMatch(html, /<img|<link|<script|@import/i);
+    assert.doesNotMatch(html, /<img|<script|@import/i);
+    // <link>는 파일 안에 넣은 favicon(data:)만 허용
+    for (const tag of html.match(/<link[^>]*>/gi) || []) assert.match(tag, /rel="(icon|apple-touch-icon)"[^>]*href="data:image\//, tag);
     assert.doesNotMatch(html, /url\((?!#)/i); // url(#id)만 허용
     assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
   });
@@ -58,6 +60,12 @@ for (const { file, start } of VERSIONS) {
     const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
     assert.doesNotMatch(css, /aspect-ratio|\binset\s*:|\bgap\s*:/);
     assert.match(css, /\.illust::before\s*\{[^}]*padding-top:\s*63\.5%/);
+  });
+
+  test(`${file}: favicon: lumiteach.ai/landing과 같은 3개(ico 32, png 128, apple-touch-icon)를 data URI로`, () => {
+    assert.match(html, /<link rel="icon" type="image\/x-icon" href="data:image\/x-icon;base64,AAABAA/); // ICO 헤더
+    assert.match(html, /<link rel="icon" type="image\/png" sizes="128x128" href="data:image\/png;base64,iVBORw0KGgo/); // PNG 헤더
+    assert.match(html, /<link rel="apple-touch-icon" href="data:image\/png;base64,iVBORw0KGgo/);
   });
 
   test(`${file}: 로고·다국어 흔적 없음`, () => {
