@@ -16,6 +16,7 @@
     overflow-wrap: anywhere;
     word-break: keep-all;
   }
+  h1, p { margin: 0; }
   .page {
     display: flex;
     flex-direction: column;
@@ -25,37 +26,44 @@
     min-height: 100dvh;
     padding: 40px 16px;
   }
-  .content { display: flex; flex-direction: column; align-items: center; gap: 32px; width: 100%; max-width: 620px; }
-  .hero { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
-  .text { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; text-align: center; }
-  .title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -1px; color: #222222; }
-  .body { margin: 0; font-size: 14px; line-height: 20px; font-weight: 400; color: #5F6166; }
+  .content { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 620px; }
+  .content > * + * { margin-top: 32px; }
+  .hero { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .hero > * + * { margin-top: 16px; }
+  .text { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+  .text > * + * { margin-top: 8px; }
+  .title { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -1px; color: #222222; }
+  .body { font-size: 14px; line-height: 20px; font-weight: 400; color: #5F6166; }
 
-  /* 일러스트: 400:254 상자 안에 피그마 위치(inset: 위 오른쪽 아래 왼쪽, %)로 겹쳐 배치 */
-  .illust { position: relative; width: 100%; max-width: 400px; aspect-ratio: 400 / 254; }
+  /* 일러스트: 400:254 상자 안에 피그마 위치(위·오른쪽·아래·왼쪽 %)로 겹쳐 배치.
+     구형 Safari(14.0 이하) 대응: 비율은 padding-top(254/400), 위치는 top·right·bottom·left로 지정. */
+  .illust { position: relative; width: 100%; max-width: 400px; }
+  .illust::before { content: ""; display: block; padding-top: 63.5%; }
   .illust > div, .deco > div { position: absolute; }
   .illust svg { width: 100%; height: 100%; overflow: visible; }
-  .i-bg { inset: 7.25% 11.43% 2.51% 13.1%; }
-  .deco { inset: 3.13% 0 25.94% 0; }
-  .i-star6 { inset: 29.07% 77.58% 62.11% 19.25%; }
-  .i-star7 { inset: 41.41% 74.8% 52.86% 23.21%; }
-  .i-star8 { inset: 106.07% 24.01% -10.65% 74.4%; }
-  .i-star3 { inset: 40.53% 18.65% 53.3% 78.97%; }
-  .i-dot1 { inset: 21.15% 38.89% 75.33% 59.52%; }
-  .i-dot2 { inset: 85.46% 74.21% 11.89% 24.6%; }
-  .i-art { inset: 0 0 0.01% 0; }
+  .i-bg { top: 7.25%; right: 11.43%; bottom: 2.51%; left: 13.1%; }
+  .deco { top: 3.13%; right: 0; bottom: 25.94%; left: 0; }
+  .i-star6 { top: 29.07%; right: 77.58%; bottom: 62.11%; left: 19.25%; }
+  .i-star7 { top: 41.41%; right: 74.8%; bottom: 52.86%; left: 23.21%; }
+  .i-star8 { top: 106.07%; right: 24.01%; bottom: -10.65%; left: 74.4%; }
+  .i-star3 { top: 40.53%; right: 18.65%; bottom: 53.3%; left: 78.97%; }
+  .i-dot1 { top: 21.15%; right: 38.89%; bottom: 75.33%; left: 59.52%; }
+  .i-dot2 { top: 85.46%; right: 74.21%; bottom: 11.89%; left: 24.6%; }
+  .i-art { top: 0; right: 0; bottom: 0.01%; left: 0; }
 
   .callout {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    display: flex; flex-direction: column; align-items: center;
     width: 100%; padding: 24px;
     background: #F7F7F7; border: 1px solid #EDEEEF; border-radius: 16px;
     text-align: center;
   }
+  .callout > * + * { margin-top: 4px; }
   .callout-label { font-size: 12px; line-height: 16px; font-weight: 400; color: #5F6166; }
   .callout-date {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    display: flex; flex-wrap: wrap; justify-content: center;
     font-size: 16px; line-height: 20px; font-weight: 700; letter-spacing: -0.5px; color: #204CFF;
   }
+  .callout-date > span { margin: 0 2px; }
   .contact {
     display: inline-flex; align-items: center; justify-content: center;
     height: 40px; padding: 0 16px;

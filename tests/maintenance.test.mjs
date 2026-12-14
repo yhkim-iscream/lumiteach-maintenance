@@ -46,6 +46,12 @@ test('일러스트: 피그마 SVG 8개, 보조기기에서 숨김', () => {
   ]) assert.ok(html.includes(id), id);
 });
 
+test('구형 Safari(14.0 이하) 호환: aspect-ratio·inset·gap 미사용, 일러스트 높이는 padding-top 비율', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(css, /aspect-ratio|\binset\s*:|\bgap\s*:/);
+  assert.match(css, /\.illust::before\s*\{[^}]*padding-top:\s*63\.5%/);
+});
+
 test('로고·다국어 흔적 없음', () => {
   assert.doesNotMatch(html, /aria-label="LumiTeach"|data-i18n/);
 });
